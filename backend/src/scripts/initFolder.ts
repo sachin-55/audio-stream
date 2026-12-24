@@ -10,9 +10,9 @@ export const initMusicFolders = async () => {
   }
 
   const paths = {
-    uploaded: path.join(ROOTS, UPLOADS_KEY),
-    processed: path.join(ROOTS, PROCESSED_KEY),
-    temp: path.join(ROOTS, TEMP_KEY),
+    uploaded: path.resolve(ROOTS, UPLOADS_KEY),
+    processed: path.resolve(ROOTS, PROCESSED_KEY),
+    temp: path.resolve(ROOTS, TEMP_KEY),
   };
 
   // Create all directories concurrently without blocking the event loop

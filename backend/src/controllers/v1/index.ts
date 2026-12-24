@@ -1,1 +1,1 @@
-// version 1 controllers
+export * as musicControllers from './music.controller.js';

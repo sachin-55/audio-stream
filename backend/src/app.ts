@@ -8,7 +8,7 @@ const app = express();
 initMiddlewares(app);
 
 // HTTP REST routes
-app.use(MainRouter);
+app.use('/api/v1', MainRouter);
 
 export const registerErrorHandlers = () => {
   app.use(notFoundHandler);
