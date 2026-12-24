@@ -1,12 +1,7 @@
+import { defaultQueueConfig } from '@/config/queueAndWorker.js';
+import { BG_RENDITION_QUEUE_NAME } from '@/constants/queue.js';
+import type { BgRenditionJobDataType } from '@/types/index.js';
 import { Queue } from 'bullmq';
-import { defaultQueueConfig } from './index.js';
-
-export const BG_RENDITION_QUEUE_NAME = 'bgRendition';
-
-export type BgRenditionJobDataType = {
-  audioId: number;
-  key: string;
-};
 
 export const bgRenditionQueue = new Queue<BgRenditionJobDataType>(
   BG_RENDITION_QUEUE_NAME,

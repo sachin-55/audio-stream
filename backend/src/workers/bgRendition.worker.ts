@@ -1,6 +1,7 @@
-import { BG_RENDITION_QUEUE_NAME, type BgRenditionJobDataType } from '@/queue/bgRendition.queue.js';
+import { defaultWorkerConfig } from '@/config/queueAndWorker.js';
+import { BG_RENDITION_QUEUE_NAME } from '@/constants/queue.js';
+import type { BgRenditionJobDataType } from '@/types/index.js';
 import { Job, Worker } from 'bullmq';
-import { defaultWorkerConfig } from './index.js';
 
 export const bgRenditionWorker = new Worker<BgRenditionJobDataType>(
   BG_RENDITION_QUEUE_NAME,
