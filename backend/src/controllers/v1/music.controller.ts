@@ -1,6 +1,6 @@
 import { db } from '@/database/index.js';
+import { getAudioMeta } from '@/helpers/index.js';
 import { musicsTable, type MusicInsertType } from '@/modelSchema/musics.js';
-import { getAudioMeta } from '@/services/audio.services.js';
 import { BadRequestError } from '@/utils/error.js';
 import { asyncHandler } from '@/utils/requestHandler.js';
 import type { Request, Response } from 'express';

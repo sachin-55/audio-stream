@@ -32,6 +32,15 @@ const envSchema = z.object({
   PROCESSED_KEY: z.string(),
   TEMP_KEY: z.string(),
   ROOTS: z.string(),
+  REDIS_HOST: z.string().default('localhost'),
+  REDIS_PORT: z.coerce.number().default(6379),
+  REDIS_USER: z.string().optional(),
+  REDIS_PASSWORD: z
+    .string()
+    .optional()
+    .refine((val) => !val || val.length >= 8, {
+      message: 'Redis password must be at least 8 characters long',
+    }),
 });
 
 const result = envSchema.safeParse(process.env);

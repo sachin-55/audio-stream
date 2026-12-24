@@ -3,10 +3,12 @@ import app, { registerErrorHandlers } from './app.js';
 import { envConfig } from './config/index.js';
 import { connectDB, pool } from './database/index.js';
 import { initMusicFolders } from './scripts/index.js';
+import { initRedis } from './database/redis.js';
 
 const PORT = envConfig.PORT || 4000;
 
 await connectDB();
+await initRedis();
 await initMusicFolders();
 
 const httpServer = http.createServer(app);
