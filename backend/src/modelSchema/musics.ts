@@ -49,3 +49,4 @@ export const musicsTable = pgTable('musics', {
 
 export type MusicType = typeof musicsTable.$inferSelect;
 export type MusicInsertType = typeof musicsTable.$inferInsert;
+export type MusicStatusType = (typeof musicStatusEnum.enumValues)[number];

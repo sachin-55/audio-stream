@@ -1,7 +1,8 @@
 import { db } from '@/database/index.js';
 import { getAudioMeta } from '@/helpers/index.js';
 import { musicsTable, type MusicInsertType } from '@/modelSchema/musics.js';
-import { BadRequestError } from '@/utils/error.js';
+import { initBgRenditionJob } from '@/queue/bgRendition.queue.js';
+import { APIError, BadRequestError } from '@/utils/error.js';
 import { asyncHandler } from '@/utils/requestHandler.js';
 import type { Request, Response } from 'express';
 
@@ -31,10 +32,16 @@ export const uploadAudio = asyncHandler(async (req: Request, res: Response) => {
     meta,
   };
 
-  const uploadResult = await db.insert(musicsTable).values(values).returning();
+  const [uploadResult] = await db.insert(musicsTable).values(values).returning();
+
+  if (!uploadResult) {
+    throw new APIError('Failed', 'Failed to upload audio into database');
+  }
+
+  await initBgRenditionJob({ audioId: uploadResult.id, key: uploadResult.originalKey });
 
   return res.handleRequest({
     message: 'Audio uploaded successfully',
-    data: { music: uploadResult[0] },
+    data: { music: uploadResult },
   });
 });

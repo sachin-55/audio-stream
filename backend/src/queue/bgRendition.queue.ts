@@ -4,10 +4,10 @@ import type { BgRenditionJobDataType } from '@/types/index.js';
 import { Queue } from 'bullmq';
 
 export const bgRenditionQueue = new Queue<BgRenditionJobDataType>(
-  BG_RENDITION_QUEUE_NAME,
+  BG_RENDITION_QUEUE_NAME.name,
   defaultQueueConfig,
 );
 
-export const sendBgRenditionJob = (data: BgRenditionJobDataType) => {
-  return bgRenditionQueue.add('rendition', data, { delay: 300 });
+export const initBgRenditionJob = (data: BgRenditionJobDataType) => {
+  return bgRenditionQueue.add(BG_RENDITION_QUEUE_NAME.renditionJob, data, { delay: 300 });
 };

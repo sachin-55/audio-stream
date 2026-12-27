@@ -1,0 +1,32 @@
+import { defaultQueueConfig } from '@/config/queueAndWorker.js';
+import { RENDITION_QUEUE_NAME } from '@/constants/queue.js';
+import type {
+  RenditionCategorizationJobDataType,
+  RenditionPlaylistCreationJobDataType,
+} from '@/types/index.js';
+import type { RenditionMergePlaylistJobDataType } from '@/types/queue.js';
+import { Queue } from 'bullmq';
+
+export const renditionQueue = new Queue<
+  | RenditionCategorizationJobDataType
+  | RenditionPlaylistCreationJobDataType
+  | RenditionMergePlaylistJobDataType
+>(RENDITION_QUEUE_NAME.name, defaultQueueConfig);
+
+export const initRenditionCategorizationJob = (data: RenditionCategorizationJobDataType) => {
+  return renditionQueue.add(RENDITION_QUEUE_NAME.renditionCategorizeJob, data);
+};
+
+export const initCreatePlaylistJob = (
+  data: RenditionPlaylistCreationJobDataType,
+  delay: number = 300,
+) => {
+  return renditionQueue.add(RENDITION_QUEUE_NAME.renditionCreatePlaylistJob, data, { delay });
+};
+
+export const initMergePlaylistJob = (
+  data: RenditionMergePlaylistJobDataType,
+  delay: number = 300,
+) => {
+  return renditionQueue.add(RENDITION_QUEUE_NAME.renditionMergePlaylistJob, data, { delay });
+};

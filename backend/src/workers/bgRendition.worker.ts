@@ -1,17 +1,22 @@
 import { defaultWorkerConfig } from '@/config/queueAndWorker.js';
 import { BG_RENDITION_QUEUE_NAME } from '@/constants/queue.js';
-import type { BgRenditionJobDataType } from '@/types/index.js';
+import { initRenditionCategorizationJob } from '@/queue/rendition.queue.js';
+import { updateMusicStatus } from '@/services/music.services.js';
+import type { AudioMeta, BgRenditionJobDataType } from '@/types/index.js';
 import { Job, Worker } from 'bullmq';
 
 export const bgRenditionWorker = new Worker<BgRenditionJobDataType>(
-  BG_RENDITION_QUEUE_NAME,
+  BG_RENDITION_QUEUE_NAME.name,
   async (job: Job<BgRenditionJobDataType>) => {
     // Check job.name if this queue handles multiple job types
-    if (job.name === 'rendition') {
+    if (job.name === BG_RENDITION_QUEUE_NAME.renditionJob) {
       const { audioId, key } = job.data;
       console.log(`Processing audioId=${audioId}, key=${key}`);
-
-      // 1. Update DB status -> 'processing'
+      const music = await updateMusicStatus(audioId, 'processing');
+      if (!music || !music.meta) {
+        throw new Error('Music not found or missing meta');
+      }
+      await initRenditionCategorizationJob({ audioId, key, meta: music.meta as AudioMeta });
       // 2. Run FFmpeg HLS transcoding
       // 3. Update DB status -> 'completed'
     }

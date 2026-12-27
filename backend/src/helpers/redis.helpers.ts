@@ -102,6 +102,13 @@ export const redisHelpers = {
   async incrHashFieldRedis(key: string, field: string, amount = 1): Promise<number> {
     return redisClient.hincrby(key, field, amount);
   },
+  async getHashFieldRedis(key: string, field: string): Promise<string | null> {
+    return redisClient.hget(key, field);
+  },
+
+  async delHashFieldRedis(key: string, field: string): Promise<number> {
+    return redisClient.hdel(key, field);
+  },
 
   // ==========================================
   // 4. DISTRIBUTED LOCKS (Prevent duplicate FFmpeg jobs)

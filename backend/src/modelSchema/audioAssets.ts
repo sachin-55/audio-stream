@@ -10,7 +10,13 @@ export const audioAssetStatusEnum = pgEnum('audio_asset_status', [
   'deleted',
 ]);
 export const audioAssetFormatEnum = pgEnum('audio_asset_format', ['HLS', 'MP3']);
-export const audioAssetQualityEnum = pgEnum('audio_asset_quality', ['64', '128', '256']);
+export const audioAssetQualityEnum = pgEnum('audio_asset_quality', [
+  '64',
+  '128',
+  '192',
+  '256',
+  '320',
+]);
 export const audioAssetCodecEnum = pgEnum('audio_asset_codec', ['aac', 'mp3']);
 
 export const audioAssetsTable = pgTable('audio_assets', {

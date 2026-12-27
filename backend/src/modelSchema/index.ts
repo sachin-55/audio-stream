@@ -11,4 +11,10 @@ export {
   audioAssetQualityEnum,
   audioAssetStatusEnum,
 } from './audioAssets.js';
-export { musicsTable, type MusicType, type MusicInsertType, musicStatusEnum } from './musics.js';
+export {
+  musicsTable,
+  type MusicType,
+  type MusicInsertType,
+  musicStatusEnum,
+  type MusicStatusType,
+} from './musics.js';
