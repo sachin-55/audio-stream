@@ -21,3 +21,8 @@ export type RenditionMergePlaylistJobDataType = {
   key: string;
   maxAudioQuality: BitRateType;
 };
+export type RenditionValidateAndMovePlaylistJobDataType = {
+  audioId: number;
+  key: string;
+  audioQualities: BitRateType[];
+};

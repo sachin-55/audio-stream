@@ -4,7 +4,7 @@ export const RENDITION_QUEUE_NAME = {
   renditionCategorizeJob: 'rendition-categorize',
   renditionCreatePlaylistJob: 'rendition-create-playlist',
   renditionMergePlaylistJob: 'rendition-merge-playlist',
-  renditionValidatePlaylistJob: 'rendition-validate-playlist',
+  renditionValidateAndMovePlaylistJob: 'rendition-validate-and-move-playlist',
 };
 export const MOVE_RENDITION_FILES_QUEUE_NAME = {
   name: 'move-to-processed-folder',

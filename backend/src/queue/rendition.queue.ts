@@ -4,13 +4,17 @@ import type {
   RenditionCategorizationJobDataType,
   RenditionPlaylistCreationJobDataType,
 } from '@/types/index.js';
-import type { RenditionMergePlaylistJobDataType } from '@/types/queue.js';
+import type {
+  RenditionMergePlaylistJobDataType,
+  RenditionValidateAndMovePlaylistJobDataType,
+} from '@/types/queue.js';
 import { Queue } from 'bullmq';
 
 export const renditionQueue = new Queue<
   | RenditionCategorizationJobDataType
   | RenditionPlaylistCreationJobDataType
   | RenditionMergePlaylistJobDataType
+  | RenditionValidateAndMovePlaylistJobDataType
 >(RENDITION_QUEUE_NAME.name, defaultQueueConfig);
 
 export const initRenditionCategorizationJob = (data: RenditionCategorizationJobDataType) => {
@@ -35,4 +39,11 @@ export const initMergePlaylistJob = (
   console.log('QUEUED ===>', RENDITION_QUEUE_NAME.renditionMergePlaylistJob);
 
   return renditionQueue.add(RENDITION_QUEUE_NAME.renditionMergePlaylistJob, data, { delay });
+};
+export const initValidateAndMovePlaylistJob = (
+  data: RenditionValidateAndMovePlaylistJobDataType,
+) => {
+  console.log('QUEUED ===>', RENDITION_QUEUE_NAME.renditionValidateAndMovePlaylistJob);
+
+  return renditionQueue.add(RENDITION_QUEUE_NAME.renditionValidateAndMovePlaylistJob, data);
 };

@@ -1,9 +1,9 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "024b8cf1-d7e4-4baa-9a5a-5549363b1d7d",
+  "id": "a9de6993-fcfe-436b-8347-01408aff8a38",
   "prevIds": [
-    "9f780800-0bcc-442c-ae7e-c1ff8c61d5fe"
+    "8fd642fc-6b24-40b1-9bc6-a93b4d69186c"
   ],
   "ddl": [
     {
@@ -40,7 +40,7 @@
       "values": [
         "draft",
         "processing",
-        "completed",
+        "ready",
         "published",
         "archived",
         "deleted"
@@ -53,7 +53,7 @@
       "values": [
         "draft",
         "processing",
-        "completed",
+        "ready",
         "published",
         "archived",
         "deleted"
@@ -296,7 +296,7 @@
     {
       "type": "bigint",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -574,6 +574,19 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "name": "published_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "musics"
+    },
+    {
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
       "name": "archived_at",
       "entityType": "columns",
       "schema": "public",
@@ -773,6 +786,34 @@
       "entityType": "columns",
       "schema": "public",
       "table": "users"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "music_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "quality",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "audio_assets_music_quality_unique",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "audio_assets"
     },
     {
       "nameExplicit": true,

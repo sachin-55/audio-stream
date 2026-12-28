@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "9f780800-0bcc-442c-ae7e-c1ff8c61d5fe",
+  "id": "8fd642fc-6b24-40b1-9bc6-a93b4d69186c",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -28,7 +28,9 @@
       "values": [
         "64",
         "128",
-        "256"
+        "192",
+        "256",
+        "320"
       ],
       "name": "audio_asset_quality",
       "entityType": "enums",
@@ -38,7 +40,7 @@
       "values": [
         "draft",
         "processing",
-        "completed",
+        "ready",
         "published",
         "archived",
         "deleted"
@@ -51,7 +53,7 @@
       "values": [
         "draft",
         "processing",
-        "completed",
+        "ready",
         "published",
         "archived",
         "deleted"
@@ -294,7 +296,7 @@
     {
       "type": "bigint",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -560,6 +562,19 @@
       "generated": null,
       "identity": null,
       "name": "deleted_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "musics"
+    },
+    {
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "published_at",
       "entityType": "columns",
       "schema": "public",
       "table": "musics"

@@ -2,7 +2,7 @@ import { envConfig } from '@/config/env.config.js';
 import type { AudioMeta, BitRateType } from '@/types/index.js';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { AUDIO_BITRATES } from '@/constants/index.js';
 
 export const getAudioMeta = async (filePath: string): Promise<AudioMeta> => {
@@ -197,4 +197,117 @@ export const createTempDirectoryForBitValues = async (key: string, quality: stri
   const outputDirectory = path.resolve(root, temp, key, quality);
 
   await mkdir(outputDirectory, { recursive: true });
+};
+
+export const checkAudioQuality = async (key: string, qualities: BitRateType[]) => {
+  const root = envConfig.ROOTS;
+  const temp = envConfig.TEMP_KEY;
+
+  const outputParentDirectory = path.resolve(root, temp, key);
+
+  for (const quality of qualities) {
+    const qualityDirectory = path.join(outputParentDirectory, `${quality}k`);
+
+    const playlistPath = path.join(qualityDirectory, 'playlist.m3u8');
+
+    console.log(`Checking ${quality}k`);
+
+    try {
+      // 1. Check whether playlist exists and is not empty.
+      await access(playlistPath);
+
+      const playlistContent = await readFile(playlistPath, 'utf8');
+
+      if (!playlistContent.trim()) {
+        throw new Error('Playlist is empty.');
+      }
+
+      // 2. Check whether playlist is completed.
+      if (!playlistContent.includes('#EXT-X-ENDLIST')) {
+        throw new Error('Playlist is incomplete.');
+      }
+
+      // 3. Check whether at least one TS segment exists.
+      const files = await readdir(qualityDirectory, {
+        withFileTypes: true,
+      });
+
+      const hasSegments = files.some((file) => file.isFile() && file.name.endsWith('.ts'));
+
+      if (!hasSegments) {
+        throw new Error('No TS segments found.');
+      }
+
+      console.log(`${quality}k OK`);
+    } catch (error) {
+      console.error(`${quality}k validation failed:`, error);
+
+      return false;
+    }
+  }
+
+  return true;
+};
+
+export const checkSegmentAccCodecs = async (key: string, quality: BitRateType) => {
+  const root = envConfig.ROOTS;
+  const temp = envConfig.TEMP_KEY;
+
+  const outputDirectory = path.resolve(root, temp, key, `${quality}k`);
+
+  const files = await readdir(outputDirectory, {
+    withFileTypes: true,
+  });
+
+  const tsFiles = files.filter((file) => file.isFile() && file.name.endsWith('.ts'));
+
+  for (const file of tsFiles) {
+    const filePath = path.join(outputDirectory, file.name);
+
+    const meta = await getAudioMeta(filePath);
+
+    if (meta.stream.codec_name !== 'aac') {
+      console.error(`${quality}k validation failed: Invalid codec name.`);
+
+      return false;
+    }
+  }
+
+  return true;
+};
+
+export const moveFromTempToProcessed = async (key: string) => {
+  const root = envConfig.ROOTS;
+  const processed = envConfig.PROCESSED_KEY;
+  const temp = envConfig.TEMP_KEY;
+
+  // FROM THIS DIRECTORY MOVE all including key to output
+  const inputDirectory = path.resolve(root, temp, key);
+  const outputDirectory = path.resolve(root, processed, key);
+
+  // 1. Ensure temporary directory exists.
+  const inputStats = await stat(inputDirectory);
+
+  if (!inputStats.isDirectory()) {
+    throw new Error(`Source is not a directory: ${inputDirectory}`);
+  }
+
+  // 2. Ensure processed parent directory exists.
+  await mkdir(path.dirname(outputDirectory), {
+    recursive: true,
+  });
+  // 3. Prevent accidentally overwriting existing output.
+  try {
+    await stat(outputDirectory);
+    throw new Error(`Output already exists: ${outputDirectory}`);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
+  }
+
+  // 4. Move entire directory.
+  await rename(inputDirectory, outputDirectory);
+
+  return outputDirectory;
 };

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "audio_assets_music_quality_unique" ON "audio_assets" ("music_id","quality");

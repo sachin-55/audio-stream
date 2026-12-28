@@ -14,7 +14,7 @@ import { artistsTable } from './artists.js';
 export const musicStatusEnum = pgEnum('music_status', [
   'draft',
   'processing',
-  'completed',
+  'ready',
   'published',
   'archived',
   'deleted',
@@ -40,6 +40,7 @@ export const musicsTable = pgTable('musics', {
   status: musicStatusEnum('status').notNull().default('draft'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   deletedAt: timestamp('deleted_at'),
+  publishedAt: timestamp('published_at'),
   archivedAt: timestamp('archived_at'),
   updatedAt: timestamp('updated_at')
     .defaultNow()

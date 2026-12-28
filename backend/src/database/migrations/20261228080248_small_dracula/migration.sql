@@ -1,8 +1,8 @@
 CREATE TYPE "audio_asset_codec" AS ENUM('aac', 'mp3');--> statement-breakpoint
 CREATE TYPE "audio_asset_format" AS ENUM('HLS', 'MP3');--> statement-breakpoint
-CREATE TYPE "audio_asset_quality" AS ENUM('64', '128', '256');--> statement-breakpoint
-CREATE TYPE "audio_asset_status" AS ENUM('draft', 'processing', 'completed', 'published', 'archived', 'deleted');--> statement-breakpoint
-CREATE TYPE "music_status" AS ENUM('draft', 'processing', 'completed', 'published', 'archived', 'deleted');--> statement-breakpoint
+CREATE TYPE "audio_asset_quality" AS ENUM('64', '128', '192', '256', '320');--> statement-breakpoint
+CREATE TYPE "audio_asset_status" AS ENUM('draft', 'processing', 'ready', 'published', 'archived', 'deleted');--> statement-breakpoint
+CREATE TYPE "music_status" AS ENUM('draft', 'processing', 'ready', 'published', 'archived', 'deleted');--> statement-breakpoint
 CREATE TABLE "albums" (
 	"id" bigserial PRIMARY KEY,
 	"name" text NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE "artists" (
 --> statement-breakpoint
 CREATE TABLE "audio_assets" (
 	"id" bigserial PRIMARY KEY,
-	"music_id" bigint,
+	"music_id" bigint NOT NULL,
 	"location_key" text NOT NULL,
 	"format" "audio_asset_format" DEFAULT 'MP3'::"audio_asset_format" NOT NULL,
 	"status" "audio_asset_status" DEFAULT 'draft'::"audio_asset_status" NOT NULL,
@@ -49,6 +49,7 @@ CREATE TABLE "musics" (
 	"status" "music_status" DEFAULT 'draft'::"music_status" NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"deleted_at" timestamp,
+	"published_at" timestamp,
 	"archived_at" timestamp,
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );

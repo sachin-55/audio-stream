@@ -3,5 +3,8 @@ export {
   runFFmpegHLS,
   generateMasterPlaylist,
   createTempDirectoryForBitValues,
+  checkAudioQuality,
+  checkSegmentAccCodecs,
+  moveFromTempToProcessed,
 } from './audio.helpers.js';
 export * as redisHelpers from './redis.helpers.js';
