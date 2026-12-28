@@ -1,6 +1,7 @@
 import {
   bigint,
   bigserial,
+  index,
   pgEnum,
   pgTable,
   text,
@@ -51,7 +52,10 @@ export const audioAssetsTable = pgTable(
       .notNull()
       .$onUpdate(() => new Date()),
   },
-  (table) => [uniqueIndex('audio_assets_music_quality_unique').on(table.musicId, table.quality)],
+  (table) => [
+    uniqueIndex('audio_assets_music_quality_unique').on(table.musicId, table.quality),
+    index('audio_assets_music_status_idx').on(table.musicId, table.status),
+  ],
 );
 
 export type AudioAssetsType = typeof audioAssetsTable.$inferSelect;

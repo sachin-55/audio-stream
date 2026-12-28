@@ -2,7 +2,7 @@ export {
   APIError,
   BadRequestError,
   ForbiddenError,
-  HTTP404Error,
+  NotFoundError,
   UnauthorizedError,
 } from './error.js';
 

@@ -28,7 +28,7 @@ export class APIError extends BaseError {
   }
 }
 
-export class HTTP404Error extends BaseError {
+export class NotFoundError extends BaseError {
   constructor(description = 'Not Found. Please check and try again.') {
     super('Not Found', description, HTTP_STATUS_CODES.NOT_FOUND, true);
   }

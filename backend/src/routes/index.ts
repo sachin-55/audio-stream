@@ -11,4 +11,4 @@ MainRouter.get('/', (_req, res) => {
 // Auth router
 
 MainRouter.use('/auth', authRouter());
-MainRouter.use('/music', musicRouter());
+MainRouter.use('/musics', musicRouter());
