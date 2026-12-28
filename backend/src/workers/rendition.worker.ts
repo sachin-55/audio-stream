@@ -85,7 +85,7 @@ export const renditionWorker = new Worker<
             status: 'processing',
             codec: 'aac',
             format: 'HLS',
-            locationKey: path.resolve(key, `${bitrateValue}k`),
+            locationKey: path.join(key, `${bitrateValue}k`),
           });
           await initCreatePlaylistJob(
             {
@@ -121,7 +121,6 @@ export const renditionWorker = new Worker<
           CATEGORIZED_AUDIO_STREAMS_KEY,
           getCategorizedAudioStreamsKey(audioId),
         );
-        console.log('😀😀CACHE VALUE ===', cacheValue);
 
         if (!cacheValue || Number(cacheValue) <= 0) {
           await redisHelpers.delHashFieldRedis(
@@ -129,8 +128,8 @@ export const renditionWorker = new Worker<
             getCategorizedAudioStreamsKey(audioId),
           );
           await initMergePlaylistJob({ audioId, key, maxAudioQuality });
-          await updateAudioAssetsStatus(audioId, 'ready', `${audioQuality}`);
         }
+        await updateAudioAssetsStatus(audioId, 'ready', `${audioQuality}`);
       }
       if (job.name === RENDITION_QUEUE_NAME.renditionMergePlaylistJob) {
         const { audioId, key, maxAudioQuality } = job.data as RenditionMergePlaylistJobDataType;
