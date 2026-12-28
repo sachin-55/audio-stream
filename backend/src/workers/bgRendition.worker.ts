@@ -10,6 +10,8 @@ export const bgRenditionWorker = new Worker<BgRenditionJobDataType>(
   async (job: Job<BgRenditionJobDataType>) => {
     // Check job.name if this queue handles multiple job types
     if (job.name === BG_RENDITION_QUEUE_NAME.renditionJob) {
+      console.log('STARTED ===========', job.name);
+
       const { audioId, key } = job.data;
       console.log(`Processing audioId=${audioId}, key=${key}`);
       const music = await updateMusicStatus(audioId, 'processing');
@@ -17,8 +19,7 @@ export const bgRenditionWorker = new Worker<BgRenditionJobDataType>(
         throw new Error('Music not found or missing meta');
       }
       await initRenditionCategorizationJob({ audioId, key, meta: music.meta as AudioMeta });
-      // 2. Run FFmpeg HLS transcoding
-      // 3. Update DB status -> 'completed'
+      console.log('COMPLETED ===========', job.name);
     }
   },
   defaultWorkerConfig,

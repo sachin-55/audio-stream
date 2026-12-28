@@ -1,7 +1,11 @@
 import { defaultWorkerConfig } from '@/config/queueAndWorker.js';
 import { ALLOWED_AUDIO_BITRATES_MAP } from '@/constants/index.js';
 import { RENDITION_QUEUE_NAME } from '@/constants/queue.js';
-import { generateMasterPlaylist, runFFmpegHLS } from '@/helpers/audio.helpers.js';
+import {
+  createTempDirectoryForBitValues,
+  generateMasterPlaylist,
+  runFFmpegHLS,
+} from '@/helpers/audio.helpers.js';
 import { redisHelpers } from '@/helpers/redis.helpers.js';
 import { initCreatePlaylistJob, initMergePlaylistJob } from '@/queue/rendition.queue.js';
 import type {
@@ -48,6 +52,8 @@ export const renditionWorker = new Worker<
     >,
   ) => {
     if (job.name === RENDITION_QUEUE_NAME.renditionCategorizeJob) {
+      console.log('STARTED ===========', job.name);
+
       const { audioId, key, meta } = job.data as RenditionCategorizationJobDataType;
 
       const { bit_rate } = meta.stream;
@@ -57,6 +63,7 @@ export const renditionWorker = new Worker<
       const maxAudioQuality = Math.max(...allowedBitrates.values());
       let count = 0;
       for (const [_, bitrateValue] of allowedBitrates.entries()) {
+        await createTempDirectoryForBitValues(key, `${bitrateValue}k`);
         await initCreatePlaylistJob(
           {
             audioId,
@@ -73,8 +80,11 @@ export const renditionWorker = new Worker<
         getCategorizedAudioStreamsKey(audioId),
         count,
       );
+      console.log('COMPLETED ===========', job.name);
     }
     if (job.name === RENDITION_QUEUE_NAME.renditionCreatePlaylistJob) {
+      console.log('STARTED ===========', job.name);
+
       const { audioId, audioQuality, key, maxAudioQuality } =
         job.data as RenditionPlaylistCreationJobDataType;
       // 2. Run FFmpeg HLS transcoding
@@ -98,13 +108,17 @@ export const renditionWorker = new Worker<
         await initMergePlaylistJob({ audioId, key, maxAudioQuality });
         // 3. Update DB status -> 'completed'
       }
+      console.log('COMPLETED ===========', job.name);
     }
     if (job.name === RENDITION_QUEUE_NAME.renditionMergePlaylistJob) {
+      console.log('STARTED ===========', job.name);
+
       const { audioId, key, maxAudioQuality } = job.data as RenditionMergePlaylistJobDataType;
 
       const audioQualities = getPossibleQualitiesFromMaxQuality(maxAudioQuality);
 
       await generateMasterPlaylist(key, audioQualities);
+      console.log('COMPLETED ===========', job.name);
     }
   },
   defaultWorkerConfig,

@@ -1,4 +1,5 @@
 import { bgRenditionWorker } from '@/workers/bgRendition.worker.js';
+import { renditionWorker } from '@/workers/rendition.worker.js';
 import { initMusicFolders } from './scripts/initFolder.js';
 import { redisClient } from './database/redis.js';
 
@@ -20,6 +21,7 @@ const shutdown = async (signal: string) => {
   try {
     // Waits for currently running jobs to finish, stops picking up new ones
     await bgRenditionWorker.close();
+    await renditionWorker.close();
     await redisClient.quit();
     console.log('Worker shut down cleanly.');
     process.exit(0);

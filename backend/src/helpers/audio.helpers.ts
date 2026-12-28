@@ -83,9 +83,7 @@ export const runFFmpegHLS = async (fileKey: string, audioQuality: BitRateType) =
 
     const tempPath = path.resolve(root, temp);
 
-    const filename = fileKey;
-
-    const resultPath = path.resolve(tempPath, filename);
+    const resultPath = path.resolve(tempPath, fileKey, `${audioQuality}k`);
 
     const args = [
       '-hide_banner',
@@ -190,4 +188,13 @@ export const generateMasterPlaylist = async (
   await writeFile(masterFilePath, playlist, 'utf8');
 
   return masterFilePath;
+};
+
+export const createTempDirectoryForBitValues = async (key: string, quality: string) => {
+  const root = envConfig.ROOTS;
+  const temp = envConfig.TEMP_KEY;
+
+  const outputDirectory = path.resolve(root, temp, key, quality);
+
+  await mkdir(outputDirectory, { recursive: true });
 };

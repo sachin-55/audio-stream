@@ -9,5 +9,7 @@ export const bgRenditionQueue = new Queue<BgRenditionJobDataType>(
 );
 
 export const initBgRenditionJob = (data: BgRenditionJobDataType) => {
+  console.log('QUEUED ===>', BG_RENDITION_QUEUE_NAME.renditionJob);
+
   return bgRenditionQueue.add(BG_RENDITION_QUEUE_NAME.renditionJob, data, { delay: 300 });
 };

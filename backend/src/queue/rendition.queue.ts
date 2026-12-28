@@ -14,6 +14,8 @@ export const renditionQueue = new Queue<
 >(RENDITION_QUEUE_NAME.name, defaultQueueConfig);
 
 export const initRenditionCategorizationJob = (data: RenditionCategorizationJobDataType) => {
+  console.log('QUEUED ===>', RENDITION_QUEUE_NAME.renditionCategorizeJob);
+
   return renditionQueue.add(RENDITION_QUEUE_NAME.renditionCategorizeJob, data);
 };
 
@@ -21,6 +23,8 @@ export const initCreatePlaylistJob = (
   data: RenditionPlaylistCreationJobDataType,
   delay: number = 300,
 ) => {
+  console.log('QUEUED ===>', RENDITION_QUEUE_NAME.renditionCreatePlaylistJob);
+
   return renditionQueue.add(RENDITION_QUEUE_NAME.renditionCreatePlaylistJob, data, { delay });
 };
 
@@ -28,5 +32,7 @@ export const initMergePlaylistJob = (
   data: RenditionMergePlaylistJobDataType,
   delay: number = 300,
 ) => {
+  console.log('QUEUED ===>', RENDITION_QUEUE_NAME.renditionMergePlaylistJob);
+
   return renditionQueue.add(RENDITION_QUEUE_NAME.renditionMergePlaylistJob, data, { delay });
 };
