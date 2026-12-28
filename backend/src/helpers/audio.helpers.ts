@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { access, mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { AUDIO_BITRATES } from '@/constants/index.js';
+import type { AudioAssetsType } from '@/modelSchema/audioAssets.js';
 
 export const getAudioMeta = async (filePath: string): Promise<AudioMeta> => {
   return new Promise((resolve, reject) => {
@@ -310,4 +311,22 @@ export const moveFromTempToProcessed = async (key: string) => {
   await rename(inputDirectory, outputDirectory);
 
   return outputDirectory;
+};
+
+export const handleMasterFileReplace = (fileContent: string, audioId: number): string => {
+  return fileContent.replace(
+    /^(\d+)k\/playlist\.m3u8$/gm,
+    (_match, quality: string) => `/api/v1/musics/${audioId}/hls/${quality}/playlist`,
+  );
+};
+
+export const handlePlaylistM3U8Replace = (
+  fileContent: string,
+  audioId: number,
+  quality: AudioAssetsType['quality'],
+): string => {
+  return fileContent.replace(
+    /^segment_(\d+\.ts)$/gm,
+    (_match, fileName: string) => `/api/v1/music/${audioId}/hls/${quality}/segment_${fileName}`,
+  );
 };

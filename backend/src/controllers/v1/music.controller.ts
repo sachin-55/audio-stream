@@ -1,6 +1,11 @@
 import { envConfig } from '@/config/env.config.js';
 import { db } from '@/database/index.js';
-import { getAudioMeta, readFileAsync } from '@/helpers/index.js';
+import {
+  getAudioMeta,
+  handleMasterFileReplace,
+  handlePlaylistM3U8Replace,
+  readFileAsync,
+} from '@/helpers/index.js';
 import { audioAssetsTable, type AudioAssetsType } from '@/modelSchema/audioAssets.js';
 import { musicsTable, type MusicInsertType } from '@/modelSchema/musics.js';
 import { initBgRenditionJob } from '@/queue/bgRendition.queue.js';
@@ -142,7 +147,9 @@ export const getMasterPlaylist = asyncHandler(async (req: Request, res: Response
   res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
   res.setHeader('Cache-Control', 'private, max-age=60');
 
-  return res.send(playlist);
+  const modifiedPlaylist = handleMasterFileReplace(playlist, audioId);
+
+  return res.send(modifiedPlaylist);
 });
 
 export const getRenditionPlaylist = asyncHandler(async (req: Request, res: Response) => {
@@ -184,16 +191,12 @@ export const getRenditionPlaylist = asyncHandler(async (req: Request, res: Respo
 
   const playlist = await readFileAsync(renditionPlaylistPath);
 
-  // Rewrite segment references to use your API endpoint.
-  const rewrittenPlaylist = playlist.replace(
-    /^([^#\r\n].*\.ts)$/gm,
-    (segment) => `/api/v1/music/${audioId}/hls/${quality}/${path.basename(segment)}`,
-  );
-
   res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
   res.setHeader('Cache-Control', 'private, max-age=60');
 
-  return res.send(rewrittenPlaylist);
+  const modifiedPlaylist = handlePlaylistM3U8Replace(playlist, audioId, quality);
+
+  return res.send(modifiedPlaylist);
 });
 
 export const streamAudioSegment = asyncHandler(async (req: Request, res: Response) => {
